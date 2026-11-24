@@ -18,17 +18,23 @@
 
 ## 截图
 
-| 连接 · 魔笛（sn.png） | 连接 · 使魔（-x.png） | 未连接 |
-| --- | --- | --- |
-| ![](docs/screenshots/41_flute_brand_light.png) | ![](docs/screenshots/42_magivant_light.png) | ![](docs/screenshots/20_light_empty.png) |
-
-| 深色 · 动态取色 | 数字滤波器 | 高级设置 |
-| --- | --- | --- |
-| ![](docs/screenshots/43_flute_dynamic_dark.png) | ![](docs/screenshots/22_light_filters.png) | ![](docs/screenshots/23_light_advanced.png) |
-
-| 设置面板 | 动态取色 · 浅色 | 应用图标 |
-| --- | --- | --- |
-| ![](docs/screenshots/25_dark_settings.png) | ![](docs/screenshots/37_dynamic_light.png) | ![](docs/screenshots/58_icon_final.png) |
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/41_flute_brand_light.png" width="240" alt="魔笛连接态"><br><sub>连接 · 魔笛（sn.png）</sub></td>
+    <td align="center"><img src="docs/screenshots/42_magivant_light.png" width="240" alt="使魔连接态"><br><sub>连接 · 使魔（-x.png）</sub></td>
+    <td align="center"><img src="docs/screenshots/20_light_empty.png" width="240" alt="未连接空态"><br><sub>未连接</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/43_flute_dynamic_dark.png" width="240" alt="深色动态取色"><br><sub>深色 · 动态取色</sub></td>
+    <td align="center"><img src="docs/screenshots/22_light_filters.png" width="240" alt="数字滤波器"><br><sub>数字滤波器</sub></td>
+    <td align="center"><img src="docs/screenshots/23_light_advanced.png" width="240" alt="高级设置"><br><sub>高级设置</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/25_dark_settings.png" width="240" alt="设置面板"><br><sub>设置面板</sub></td>
+    <td align="center"><img src="docs/screenshots/37_dynamic_light.png" width="240" alt="动态取色浅色"><br><sub>动态取色 · 浅色</sub></td>
+    <td></td>
+  </tr>
+</table>
 
 > 截图取自 Android 15（API 35）模拟器，系统语言中文；`values-en` 提供完整英文文案。
 > 模拟器壁纸偏蓝，因此动态取色一栏呈蓝灰调；换壁纸后主色会随之改变。

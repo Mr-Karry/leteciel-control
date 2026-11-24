@@ -101,7 +101,7 @@ def main():
         print(f"  blob {path} -> {res['sha'][:7]}")
 
     _, t = call(args.token, "POST", f"/repos/{owner}/{args.repo}/git/trees", {"tree": tree})
-    message = subprocess.check_output(["git", "log", "-1", "--pretty=%B"], text=True).strip()
+    message = subprocess.check_output(["git", "log", "-1", "--pretty=%B"], text=True, encoding='utf-8').strip()
     parents = [parent] if parent else []
     _, c = call(args.token, "POST", f"/repos/{owner}/{args.repo}/git/commits",
                 {"message": message, "tree": t["sha"], "parents": parents})
