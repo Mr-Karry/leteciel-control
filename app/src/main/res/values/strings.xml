@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LETECIEL</string>
+    <string name="tagline">USB DAC 控制台</string>
+
+    <string name="status_connected">已连接</string>
+    <string name="status_connecting">正在连接</string>
+    <string name="status_no_device">未连接</string>
+    <string name="status_demo">演示模式</string>
+    <string name="status_error">连接异常</string>
+
+    <string name="no_device_title">未检测到设备</string>
+    <string name="no_device_body">用 USB 连接 LETECIEL 魔笛或使魔，应用会自动识别并接管音量与音效设置。</string>
+    <string name="rescan">重新扫描</string>
+    <string name="preview_ui">界面预览</string>
+    <string name="demo_hint">没有硬件？开启界面预览体验完整控制台。</string>
+
+    <string name="volume">音量</string>
+    <string name="volume_max">最大</string>
+    <string name="volume_mute">静音</string>
+    <string name="volume_decrease">降低音量</string>
+    <string name="volume_increase">提高音量</string>
+
+    <string name="balance">声道平衡</string>
+    <string name="balance_center">居中</string>
+    <string name="balance_center_value">居中</string>
+    <string name="balance_left_value">左 L %1$d</string>
+    <string name="balance_right_value">右 R %1$d</string>
+    <string name="balance_left">左</string>
+    <string name="balance_right">右</string>
+
+    <string name="sound">声音</string>
+    <string name="digital_filter">数字滤波器</string>
+    <string name="digital_filter_desc">DAC 内部的数字滤波曲线，改变高频滚降与相位特性。</string>
+    <string name="gain">增益</string>
+    <string name="gain_desc">USB 输出电平档位，低档更细腻，高档驱动力更强。</string>
+    <string name="gain_low">低 · Low</string>
+    <string name="gain_high">高 · High</string>
+
+    <string name="filter_fast_ll">快速滚降 · 低延迟</string>
+    <string name="filter_fast_ll_sub">Fast roll-off · Low latency</string>
+    <string name="filter_fast_ll_desc">陡峭的高频衰减，延迟最低，适合影片与游戏。</string>
+    <string name="filter_fast_pc">快速滚降 · 相位补偿</string>
+    <string name="filter_fast_pc_sub">Fast roll-off · Phase compensated</string>
+    <string name="filter_fast_pc_desc">陡峭衰减叠加相位补偿，器乐与人声定位更稳。</string>
+    <string name="filter_slow_ll">慢速滚降 · 低延迟</string>
+    <string name="filter_slow_ll_sub">Slow roll-off · Low latency</string>
+    <string name="filter_slow_ll_desc">柔和平缓的高频衰减，听感宽松，延迟依然很低。</string>
+    <string name="filter_slow_pc">慢速滚降 · 相位补偿</string>
+    <string name="filter_slow_pc_sub">Slow roll-off · Phase compensated</string>
+    <string name="filter_slow_pc_desc">平缓衰减配合相位补偿，空间感与自然度更好。</string>
+    <string name="filter_nos">非过采样</string>
+    <string name="filter_nos_sub">Non over-sampling</string>
+    <string name="filter_nos_desc">跳过数字过采样，保留原始台阶感与独特失真。</string>
+
+    <string name="advanced">高级</string>
+    <string name="advanced_desc">设备固件提供的额外开关，原厂界面默认隐藏。</string>
+    <string name="dac_mode">DAC 输出模式</string>
+    <string name="dac_mode_desc">Class AB 偏甲类，细腻低失真；Class H 效率更高、动态更大。</string>
+    <string name="dac_class_ab">Class AB</string>
+    <string name="dac_class_h">Class H</string>
+    <string name="led_indicator">LED 指示灯</string>
+    <string name="led_indicator_desc">控制设备指示灯的工作方式与记忆行为。</string>
+    <string name="led_on">常亮</string>
+    <string name="led_off_remember">关闭并记住</string>
+    <string name="led_off_forget">关闭不记住</string>
+    <string name="depop">DEPOP 去爆音</string>
+    <string name="depop_desc">开关机与插拔时抑制输出冲击声。</string>
+    <string name="hvc">独立音量控制 · HVC</string>
+    <string name="hvc_desc">由设备侧独立管理音量，不受系统音量联动影响。</string>
+
+    <string name="firmware">固件</string>
+    <string name="settings">设置</string>
+    <string name="theme">外观</string>
+    <string name="theme_system">跟随系统</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_dark">深色</string>
+    <string name="dynamic_color">动态取色</string>
+    <string name="dynamic_color_desc">按系统壁纸生成配色（Android 12+ 的 Monet），关闭后使用品牌紫。</string>
+    <string name="dynamic_color_unavailable">系统版本低于 Android 12，无法使用壁纸取色。</string>
+    <string name="demo_mode">界面预览（演示模式）</string>
+    <string name="demo_mode_desc">不连接硬件时模拟设备数据，仅用于查看与调试界面。</string>
+    <string name="about">关于</string>
+    <string name="about_body">LETECIEL Control 是面向 LETECIEL 魔笛 / 使魔 USB 解码耳放的控制台，基于原厂 USB 协议重新实现，采用 Material 3 Expressive 设计语言。</string>
+    <string name="privacy_note">应用不申请网络、存储或电话权限，所有控制均在本地通过 USB 完成，不会上传任何数据。</string>
+    <string name="compatible_title">兼容设备</string>
+    <string name="compatible_body">魔笛 MAGIC FLUTE · 使魔 MAGIVANT\nVID 0x2FC6 · PID 0xF13A / 0xF13B</string>
+    <string name="device_usb_tag">USB 音频设备</string>
+    <string name="version_prefix">v%1$s</string>
+    <string name="unknown">—</string>
+    <string name="usb_permission_needed">需要 USB 访问权限才能控制设备</string>
+    <string name="usb_permission_denied">USB 权限被拒绝，请重新扫描</string>
+    <string name="usb_open_failed">无法打开 USB 设备，请重新插拔</string>
+    <string name="usb_comm_failed">与设备的通信中断</string>
+    <string name="usb_no_device">没有找到匹配的 USB 设备</string>
+    <string name="device_magic_flute">魔笛</string>
+    <string name="device_magic_flute_sub">MAGIC FLUTE</string>
+    <string name="device_magivant">使魔</string>
+    <string name="device_magivant_sub">MAGIVANT</string>
+    <string name="device_unknown">USB 音频设备</string>
+    <string name="usb_audio">USB 音频</string>
+    <string name="max_level">最大 %1$d</string>
+    <string name="settings_device">设备信息</string>
+    <string name="device_id">VID 0x%1$04X · PID 0x%2$04X</string>
+    <string name="app_version_name">应用版本</string>
+    <string name="app_version">应用版本 %1$s</string>
+    <string name="settings_title">设置</string>
+    <string name="close">关闭</string>
+    <string name="feature_sync_title">实时同步</string>
+    <string name="feature_sync_desc">音量与设备状态每 1.2 秒回读</string>
+    <string name="feature_control_title">九类控制</string>
+    <string name="feature_control_desc">音量 · 平衡 · 滤波 · 增益 · DAC · LED · DEPOP · HVC</string>
+    <string name="feature_offline_title">完全离线</string>
+    <string name="feature_offline_desc">不申请网络权限，数据不离开本机</string>
+    <string name="footer_note">LETECIEL Control · 完全离线 · 协议兼容原厂设备</string>
+    <string name="screenshot_demo">演示</string>
+    <string name="diag_title">诊断</string>
+    <string name="diag_volume">0xA2 音量应答</string>
+    <string name="diag_info">0xA3 状态应答</string>
+    <string name="diag_info2">0xA4 DAC 应答</string>
+    <string name="diag_hint">原始应答字节，用于核对固件字段位置；同时输出到 logcat（tag: LetecieL）。</string>
+    <string name="diag_unconfirmed">固件没有上报这组状态（字段位置可能不同），界面保留你的选择。</string>
+    <string name="diag_volume_blank">固件对该命令只回空帧，没有音量回读；界面保留你设定的数值。</string>
+    <string name="diag_not_echoed_title">固件不回读的字段</string>
+    <string name="diag_not_echoed_hint">这些项的写入仍然生效（实机已验证增益与 LED），只是固件不回报状态，界面保留你的选择。</string>
+</resources>

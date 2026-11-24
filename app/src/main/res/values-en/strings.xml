@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LETECIEL</string>
+    <string name="tagline">USB DAC console</string>
+
+    <string name="status_connected">Connected</string>
+    <string name="status_connecting">Connecting</string>
+    <string name="status_no_device">No device</string>
+    <string name="status_demo">Demo mode</string>
+    <string name="status_error">Connection error</string>
+
+    <string name="no_device_title">No device detected</string>
+    <string name="no_device_body">Connect a LETECIEL MAGIC FLUTE or MAGIVANT over USB. The console picks it up automatically.</string>
+    <string name="rescan">Scan again</string>
+    <string name="preview_ui">Preview UI</string>
+    <string name="demo_hint">No hardware handy? Turn on the preview to explore the full console.</string>
+
+    <string name="volume">Volume</string>
+    <string name="volume_max">Max</string>
+    <string name="volume_mute">Mute</string>
+    <string name="volume_decrease">Volume down</string>
+    <string name="volume_increase">Volume up</string>
+
+    <string name="balance">Channel balance</string>
+    <string name="balance_center">Center</string>
+    <string name="balance_center_value">Centered</string>
+    <string name="balance_left_value">Left L %1$d</string>
+    <string name="balance_right_value">Right R %1$d</string>
+    <string name="balance_left">L</string>
+    <string name="balance_right">R</string>
+
+    <string name="sound">Sound</string>
+    <string name="digital_filter">Digital filter</string>
+    <string name="digital_filter_desc">The DAC\'s internal interpolation curve: trade-off between roll-off and phase.</string>
+    <string name="gain">Gain</string>
+    <string name="gain_desc">USB output level. Low is gentler, high drives harder loads.</string>
+    <string name="gain_low">Low</string>
+    <string name="gain_high">High</string>
+
+    <string name="filter_fast_ll">Fast roll-off · Low latency</string>
+    <string name="filter_fast_ll_sub">Fast roll-off · Low latency</string>
+    <string name="filter_fast_ll_desc">Steep high-frequency cutoff, lowest delay. Good for film and games.</string>
+    <string name="filter_fast_pc">Fast roll-off · Phase compensated</string>
+    <string name="filter_fast_pc_sub">Fast roll-off · Phase compensated</string>
+    <string name="filter_fast_pc_desc">Steep cutoff with phase compensation for stable imaging.</string>
+    <string name="filter_slow_ll">Slow roll-off · Low latency</string>
+    <string name="filter_slow_ll_sub">Slow roll-off · Low latency</string>
+    <string name="filter_slow_ll_desc">Gentle cutoff, relaxed tone, still low in delay.</string>
+    <string name="filter_slow_pc">Slow roll-off · Phase compensated</string>
+    <string name="filter_slow_pc_sub">Slow roll-off · Phase compensated</string>
+    <string name="filter_slow_pc_desc">Gentle cutoff with phase compensation for a natural stage.</string>
+    <string name="filter_nos">Non over-sampling</string>
+    <string name="filter_nos_sub">Non over-sampling</string>
+    <string name="filter_nos_desc">Bypasses digital oversampling, keeping the raw NOS character.</string>
+
+    <string name="advanced">Advanced</string>
+    <string name="advanced_desc">Extra switches exposed by the firmware, hidden in the stock UI.</string>
+    <string name="dac_mode">DAC output mode</string>
+    <string name="dac_mode_desc">Class AB is class-A biased and refined; Class H is more efficient with more headroom.</string>
+    <string name="dac_class_ab">Class AB</string>
+    <string name="dac_class_h">Class H</string>
+    <string name="led_indicator">LED indicator</string>
+    <string name="led_indicator_desc">How the device LED behaves and whether it remembers the choice.</string>
+    <string name="led_on">Always on</string>
+    <string name="led_off_remember">Off · remember</string>
+    <string name="led_off_forget">Off · forget</string>
+    <string name="depop">DEPOP</string>
+    <string name="depop_desc">Suppresses the thump when plugging in or powering off.</string>
+    <string name="hvc">Independent volume · HVC</string>
+    <string name="hvc_desc">The device manages volume itself instead of following the system.</string>
+
+    <string name="firmware">Firmware</string>
+    <string name="settings">Settings</string>
+    <string name="theme">Appearance</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="dynamic_color">Dynamic colour</string>
+    <string name="dynamic_color_desc">Derives the palette from your wallpaper (Monet, Android 12+). Off uses the brand violet.</string>
+    <string name="dynamic_color_unavailable">Wallpaper-based colour needs Android 12 or newer.</string>
+    <string name="demo_mode">Preview (demo mode)</string>
+    <string name="demo_mode_desc">Simulates a connected device when no hardware is present. For preview and debugging only.</string>
+    <string name="about">About</string>
+    <string name="about_body">LETECIEL Control drives the LETECIEL MAGIC FLUTE and MAGIVANT USB DAC dongles. It reimplements the stock USB protocol with a Material 3 Expressive interface.</string>
+    <string name="privacy_note">No network, storage or telephony permissions are requested. Everything happens locally over USB and nothing is uploaded.</string>
+    <string name="compatible_title">Compatible devices</string>
+    <string name="compatible_body">MAGIC FLUTE · MAGIVANT\nVID 0x2FC6 · PID 0xF13A / 0xF13B</string>
+    <string name="device_usb_tag">USB audio device</string>
+    <string name="version_prefix">v%1$s</string>
+    <string name="unknown">—</string>
+    <string name="usb_permission_needed">USB permission is required to control the device</string>
+    <string name="usb_permission_denied">USB permission denied. Scan again.</string>
+    <string name="usb_open_failed">Unable to open the USB device. Replug it.</string>
+    <string name="usb_comm_failed">Lost contact with the device</string>
+    <string name="usb_no_device">No matching USB device found</string>
+    <string name="device_magic_flute">MAGIC FLUTE</string>
+    <string name="device_magic_flute_sub">魔笛</string>
+    <string name="device_magivant">MAGIVANT</string>
+    <string name="device_magivant_sub">使魔</string>
+    <string name="device_unknown">USB audio device</string>
+    <string name="usb_audio">USB audio</string>
+    <string name="max_level">Max %1$d</string>
+    <string name="settings_device">Device</string>
+    <string name="device_id">VID 0x%1$04X · PID 0x%2$04X</string>
+    <string name="app_version_name">App version</string>
+    <string name="app_version">App version %1$s</string>
+    <string name="settings_title">Settings</string>
+    <string name="close">Close</string>
+    <string name="feature_sync_title">Live sync</string>
+    <string name="feature_sync_desc">Volume and device state are re-read every 1.2 s</string>
+    <string name="feature_control_title">Nine controls</string>
+    <string name="feature_control_desc">Volume · balance · filter · gain · DAC · LED · DEPOP · HVC</string>
+    <string name="feature_offline_title">Fully offline</string>
+    <string name="feature_offline_desc">No network permission, nothing leaves the device</string>
+    <string name="footer_note">LETECIEL Control · fully offline · stock protocol compatible</string>
+    <string name="screenshot_demo">DEMO</string>
+    <string name="diag_title">Diagnostics</string>
+    <string name="diag_volume">0xA2 volume answer</string>
+    <string name="diag_info">0xA3 status answer</string>
+    <string name="diag_info2">0xA4 DAC answer</string>
+    <string name="diag_hint">Raw answer bytes, used to verify field offsets; also logged to logcat (tag: LetecieL).</string>
+    <string name="diag_unconfirmed">Firmware does not report this group; keeping your selection.</string>
+    <string name="diag_volume_blank">Firmware answers this read with an empty frame; the UI keeps your value.</string>
+    <string name="diag_not_echoed_title">Fields the firmware does not echo</string>
+    <string name="diag_not_echoed_hint">Writes still take effect (gain and LED verified on hardware); the firmware just does not report them back, so the UI keeps your choice.</string>
+</resources>

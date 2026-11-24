@@ -1,0 +1,19 @@
+# Gradle / build
+.gradle/
+.kotlin/
+build/
+local.properties
+captures/
+
+# IDE
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 本地截图工作目录（README 使用 docs/screenshots/）
+shots/
+.gitkey
+.gitkey.pub
