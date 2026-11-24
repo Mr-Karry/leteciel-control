@@ -42,8 +42,8 @@ def ensure_not_empty(token, owner, repo):
     """GitHub returns 409 "Git Repository is empty" for blob endpoints until the first
     commit exists, so bootstrap the default branch with a throwaway file."""
     try:
-        call(token, "GET", f"/repos/{owner}/{repo}/git/ref/heads/main")
-        return None
+        _, ref = call(token, "GET", f"/repos/{owner}/{repo}/git/ref/heads/main")
+        return ref["object"]["sha"]
     except urllib.error.HTTPError as exc:
         # empty repositories answer 409 ("Git Repository is empty"), populated ones 404
         if exc.code not in (404, 409):

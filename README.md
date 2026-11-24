@@ -26,13 +26,9 @@
 | --- | --- | --- |
 | ![](docs/screenshots/43_flute_dynamic_dark.png) | ![](docs/screenshots/22_light_filters.png) | ![](docs/screenshots/23_light_advanced.png) |
 
-| 设置面板 | 动态取色 · 浅色 | 品牌紫 · 关闭动态取色 |
+| 设置面板 | 动态取色 · 浅色 | 应用图标 |
 | --- | --- | --- |
-| ![](docs/screenshots/25_dark_settings.png) | ![](docs/screenshots/37_dynamic_light.png) | ![](docs/screenshots/36_brand_light.png) |
-
-| 标准滑块（浅色） | 标准滑块（深色） | 应用图标 |
-| --- | --- | --- |
-| ![](docs/screenshots/56_slider_light.png) | ![](docs/screenshots/55_slider_dark.png) | ![](docs/screenshots/58_icon_final.png) |
+| ![](docs/screenshots/25_dark_settings.png) | ![](docs/screenshots/37_dynamic_light.png) | ![](docs/screenshots/58_icon_final.png) |
 
 > 截图取自 Android 15（API 35）模拟器，系统语言中文；`values-en` 提供完整英文文案。
 > 模拟器壁纸偏蓝，因此动态取色一栏呈蓝灰调；换壁纸后主色会随之改变。
