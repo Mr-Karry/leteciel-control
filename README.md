@@ -7,14 +7,15 @@
 
 | | 原版 | 本版 |
 | --- | --- | --- |
-| 包名 / 版本 | `com.fantasy.usbcontroller` 1.0 | `com.leteciel.control` 1.0.0 |
+| 包名 / 版本 | `com.fantasy.usbcontroller` 1.0 | `com.leteciel.control` 1.1.0 |
 | 界面栈 | XML + ViewBinding + DataBinding | Compose + Material3 |
-| 体积（APK） | 13.2 MB | 1.09 MB（release，R8） |
+| 体积（APK） | 13.2 MB | 1.60 MB（release，R8） |
 | 权限 | USB + 自定义 signature 权限 | 仅 `USB_PERMISSION` |
 | 网络 / 统计 | 无 | 无（同样完全离线） |
 | 可用控制项 | 音量、平衡、滤波、增益 | 同左 + DAC 模式、LED、DEPOP、HVC 全部可见可点 |
-| 色彩 | 固定配色 | 品牌紫 / **壁纸动态取色（Monet，Android 12+）** 可切换 |
+| 色彩 | 固定配色 + 阴影分层 | 品牌紫 / **壁纸动态取色（Monet，Android 12+）** 可切换，层级改用 `surfaceContainer*` 色阶 |
 | 设备形象 | 原厂立绘图标（`sn.png` / `-x.png`） | 连接时同样显示原厂立绘：魔笛 `sn.png`、使魔 `-x.png` |
+| 动效 | 基本无 | 折叠标题、按钮组、按压回弹统一 spring |
 
 ## 截图
 
@@ -41,7 +42,7 @@
 
 ## Material 3 Expressive 的落点
 
-Material 3 Expressive 不是一套现成组件，而是一组表达方式。本工程在 material3 1.3.1 的基础上手工实现：
+Material 3 Expressive 不是一套现成组件，而是一组表达方式。本工程在 **material3 1.4.0**（Compose BOM 2025.10.00）的基础上手工实现——官方 expressive 主题与动效 API（`MaterialExpressiveTheme` / `MotionScheme.expressive()` / emphasized 字阶）在 1.4.0 里仍是 internal，而完整 expressive 组件的 1.5.0 要求 compileSdk 37 + AGP 9.1，因此这里用“公开 token + 自绘组件”的方式落地：
 
 1. **排版层级（Typographic scale）**
    - 品牌词标 `LETECIEL` 用 display 级字重 + 5sp 字距，充当视觉锚点；
@@ -90,6 +91,20 @@ Material 3 Expressive 不是一套现成组件，而是一组表达方式。本�
    - 状态胶囊同时用颜色 + 圆点脉冲 + 文案表达，不单纯依赖颜色；
    - 数字、开关、分段控件都带 `contentDescription`。
 
+## 这次 M3 Expressive 重制做了什么（1.1.0）
+
+- **色板（Color roles）**：补齐 `surfaceContainerLowest…Highest`、`surfaceBright/Dim`、`primaryFixed` 系列。
+  层级不再靠阴影，而靠色阶：页面 `surface` → 卡片 `surfaceContainerHigh` → 次级块 `surfaceContainerHighest`；
+  hero 用 `primaryContainer → surface` 的纵向渐变承载"设备存在感"。
+- **形状（Shape）**：`ExpressiveCorners` = hero 36dp / card 28dp / tile 22dp / chip 14dp，并映射到 M3 `Shapes` 的 8/12/16/24/32。
+- **排版（Type）**：displayLarge 78sp Black 仍是唯一的"巨大数字"；`SOUND` / `ADVANCED` overline + 30sp 标题形成节奏。
+  顶部词标随滚动折叠（位移 + 0.88 缩放 + 字距 5→3.4sp 收拢），列表滚过 190px 后完成。
+- **按钮组（Button group）**：主题选择、增益、LED 三处改为"分离式 pill 按钮组"——
+  选中项 `primary` 填充 + 勾选图标 + spring 颜色过渡，未选中项 `surface` 填充 + 1dp `outlineVariant` 描边。
+- **动效（Motion）**：状态胶囊圆点脉冲（850ms）、所有可按元素 `pressScale`（spring 0.965）、
+  颜色与选中态统一 `spring(dampingRatio = 0.7f, stiffness = MediumLow)`，勾选图标用 `expandHorizontally` 展开。
+- **自适应（Adaptive）**：内容 `widthIn(max = 560.dp)` 居中，平板/折叠屏不再把卡片拉成一条。
+
 ## 功能与协议映射
 
 USB 帧固定 7 字节：`[0xC1, 0xA7, CMD, P1, P2, P3, SUM]`，`SUM = 前 6 字节无符号和 & 0xFF`。
@@ -98,7 +113,7 @@ OUT 走 `bmRequestType=0x43 / bRequest=0xA0 / wIndex=0x09A0`，7 字节、超时
 
 | 能力 | 命令 | 负载 | 回读 |
 | --- | --- | --- | --- |
-| 增益（低/高） | `0x00` | `P1 = 0/1` | `0xA3` 的 b[4] |
+| 增益（低/高） | `0x02` | `P1 = 0/1` | `0xA3` 的 b[4] |
 | 数字滤波器 | `0x01` | `P1 = 0..4` | `0xA3` 的 b[3] |
 | 音量 | `0x04` | `P1 = 音量码表[0..60]` | `0xA2` 的 b[3] |
 | 声道平衡 | `0x05` | 左：`P1=0,P2=|v|`；右：`P1=v,P2=0` | `0xA2` 的 b[4]/b[5] |

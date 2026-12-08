@@ -29,7 +29,7 @@ const val THEME_SYSTEM = 0
 const val THEME_LIGHT = 1
 const val THEME_DARK = 2
 
-/** Brand accent used for expressive gradients. */
+/** Brand accents used for semantic status colour and expressive gradients. */
 object Palette {
     val Violet = Color(0xFF5B3DF5)
     val VioletBright = Color(0xFF8B6BFF)
@@ -58,14 +58,26 @@ fun expressiveHeroGradient(): List<Color> {
     val dark = scheme.surface.luminance() < 0.4f
     return if (dark) {
         listOf(
-            lerp(scheme.primaryContainer, scheme.surface, 0.45f),
-            lerp(scheme.surface, scheme.background, 0.65f),
+            lerp(scheme.primaryContainer, scheme.surface, 0.52f),
+            lerp(scheme.surface, scheme.surfaceContainerLowest, 0.9f),
         )
     } else {
         listOf(
-            lerp(scheme.primaryContainer, scheme.surface, 0.30f),
+            lerp(scheme.primaryContainer, scheme.surface, 0.24f),
             scheme.surface,
         )
+    }
+}
+
+/** Soft tonal wash behind grouped settings, one step calmer than the hero. */
+@Composable
+fun expressivePanelGradient(): List<Color> {
+    val scheme = MaterialTheme.colorScheme
+    val dark = scheme.surface.luminance() < 0.4f
+    return if (dark) {
+        listOf(scheme.surfaceContainerHigh, scheme.surfaceContainer)
+    } else {
+        listOf(scheme.surfaceContainerLow, scheme.surfaceContainerLowest)
     }
 }
 
@@ -74,6 +86,10 @@ private val LightColors = lightColorScheme(
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFE8DEFF),
     onPrimaryContainer = Color(0xFF1B0F52),
+    primaryFixed = Color(0xFFE8DEFF),
+    primaryFixedDim = Color(0xFFCBBBFF),
+    onPrimaryFixed = Color(0xFF1B0F52),
+    onPrimaryFixedVariant = Color(0xFF432F91),
     secondary = Color(0xFF00796B),
     onSecondary = Color(0xFFFFFFFF),
     secondaryContainer = Color(0xFFC6F2EA),
@@ -88,15 +104,23 @@ private val LightColors = lightColorScheme(
     onSurface = Color(0xFF1C1B22),
     surfaceVariant = Color(0xFFE9E3F2),
     onSurfaceVariant = Color(0xFF484554),
+    surfaceTint = Color(0xFF5B3DF5),
+    surfaceBright = Color(0xFFFFFFFF),
+    surfaceDim = Color(0xFFDCD6E3),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFF7F2FB),
+    surfaceContainer = Color(0xFFF1EBF7),
+    surfaceContainerHigh = Color(0xFFEBE5F2),
+    surfaceContainerHighest = Color(0xFFE5DFEC),
     outline = Color(0xFF7A7583),
     outlineVariant = Color(0xFFCBC5D6),
     error = Color(0xFFB3261E),
+    onError = Color(0xFFFFFFFF),
     errorContainer = Color(0xFFF9DEDC),
     onErrorContainer = Color(0xFF410E0B),
     inverseSurface = Color(0xFF312F36),
     inverseOnSurface = Color(0xFFF4EFF7),
     inversePrimary = Color(0xFFC8BFFF),
-    surfaceTint = Color(0xFF5B3DF5),
 )
 
 private val DarkColors = darkColorScheme(
@@ -104,6 +128,10 @@ private val DarkColors = darkColorScheme(
     onPrimary = Color(0xFF2B1A80),
     primaryContainer = Color(0xFF4530B8),
     onPrimaryContainer = Color(0xFFE8DEFF),
+    primaryFixed = Color(0xFFE8DEFF),
+    primaryFixedDim = Color(0xFFCBBBFF),
+    onPrimaryFixed = Color(0xFF1B0F52),
+    onPrimaryFixedVariant = Color(0xFF432F91),
     secondary = Color(0xFF7EDCCD),
     onSecondary = Color(0xFF003730),
     secondaryContainer = Color(0xFF005047),
@@ -112,38 +140,58 @@ private val DarkColors = darkColorScheme(
     onTertiary = Color(0xFF5F1605),
     tertiaryContainer = Color(0xFF7E2A16),
     onTertiaryContainer = Color(0xFFFFDAD3),
-    background = Color(0xFF131118),
+    background = Color(0xFF121016),
     onBackground = Color(0xFFE8E1F0),
-    surface = Color(0xFF131118),
+    surface = Color(0xFF121016),
     onSurface = Color(0xFFE8E1F0),
     surfaceVariant = Color(0xFF2A2634),
     onSurfaceVariant = Color(0xFFCBC5D6),
+    surfaceTint = Color(0xFFC8BFFF),
+    surfaceBright = Color(0xFF393442),
+    surfaceDim = Color(0xFF121016),
+    surfaceContainerLowest = Color(0xFF0D0B11),
+    surfaceContainerLow = Color(0xFF17141D),
+    surfaceContainer = Color(0xFF1B1822),
+    surfaceContainerHigh = Color(0xFF262231),
+    surfaceContainerHighest = Color(0xFF312C3B),
     outline = Color(0xFF948E9F),
     outlineVariant = Color(0xFF484454),
     error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690005),
     errorContainer = Color(0xFF93000A),
     onErrorContainer = Color(0xFFFFDAD6),
     inverseSurface = Color(0xFFE8E1F0),
     inverseOnSurface = Color(0xFF312F36),
     inversePrimary = Color(0xFF5B3DF5),
-    surfaceTint = Color(0xFFC8BFFF),
 )
 
+/**
+ * Expressive shape scale: corners grow with the size of the surface so large containers read as
+ * softer than the controls sitting inside them.
+ */
 private val ExpressiveShapes = Shapes(
-    extraSmall = RoundedCornerShape(10.dp),
-    small = RoundedCornerShape(14.dp),
-    medium = RoundedCornerShape(20.dp),
-    large = RoundedCornerShape(28.dp),
-    extraLarge = RoundedCornerShape(36.dp),
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(32.dp),
 )
+
+/** Shared corner values for bespoke surfaces (kept in one place so they stay consistent). */
+object ExpressiveCorners {
+    val hero = 36.dp
+    val card = 28.dp
+    val tile = 22.dp
+    val chip = 14.dp
+}
 
 private val ExpressiveTypography = Typography(
     displayLarge = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Black,
-        fontSize = 76.sp,
-        lineHeight = 78.sp,
-        letterSpacing = (-2.5).sp,
+        fontSize = 78.sp,
+        lineHeight = 80.sp,
+        letterSpacing = (-3).sp,
     ),
     displayMedium = TextStyle(
         fontFamily = FontFamily.SansSerif,
@@ -154,36 +202,36 @@ private val ExpressiveTypography = Typography(
     ),
     headlineLarge = TextStyle(
         fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Bold,
-        fontSize = 32.sp,
-        lineHeight = 36.sp,
-        letterSpacing = (-0.6).sp,
+        fontWeight = FontWeight.Black,
+        fontSize = 30.sp,
+        lineHeight = 34.sp,
+        letterSpacing = (-0.8).sp,
     ),
     headlineMedium = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Bold,
-        fontSize = 26.sp,
+        fontSize = 25.sp,
         lineHeight = 30.sp,
-        letterSpacing = (-0.4).sp,
+        letterSpacing = (-0.5).sp,
     ),
     titleLarge = TextStyle(
         fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 21.sp,
-        lineHeight = 26.sp,
-        letterSpacing = (-0.2).sp,
+        fontWeight = FontWeight.Bold,
+        fontSize = 20.sp,
+        lineHeight = 25.sp,
+        letterSpacing = (-0.3).sp,
     ),
     titleMedium = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.SemiBold,
         fontSize = 16.sp,
-        lineHeight = 22.sp,
+        lineHeight = 21.sp,
     ),
     titleSmall = TextStyle(
         fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Medium,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
-        lineHeight = 20.sp,
+        lineHeight = 19.sp,
     ),
     bodyLarge = TextStyle(
         fontFamily = FontFamily.SansSerif,
@@ -205,17 +253,17 @@ private val ExpressiveTypography = Typography(
     ),
     labelLarge = TextStyle(
         fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Bold,
         fontSize = 12.sp,
         lineHeight = 16.sp,
-        letterSpacing = 2.sp,
+        letterSpacing = 1.8.sp,
     ),
     labelMedium = TextStyle(
         fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Medium,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 11.5.sp,
         lineHeight = 15.sp,
-        letterSpacing = 0.4.sp,
+        letterSpacing = 0.3.sp,
     ),
 )
 

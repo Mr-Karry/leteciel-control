@@ -17,7 +17,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -35,6 +37,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,6 +47,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -55,6 +60,7 @@ import com.leteciel.control.ControlUiState
 import com.leteciel.control.ControlViewModel
 import com.leteciel.control.R
 import com.leteciel.control.ui.theme.Palette
+import com.leteciel.control.ui.theme.ExpressiveCorners
 import com.leteciel.control.ui.theme.dynamicColorSupported
 import com.leteciel.control.ui.theme.expressiveHeroGradient
 import com.leteciel.control.ui.theme.THEME_DARK
@@ -86,6 +92,15 @@ fun HomeScreen(state: ControlUiState, actions: ControlActions) {
     val context = LocalContext.current
     val snackbarHost = remember { SnackbarHostState() }
     var showSettings by remember { mutableStateOf(false) }
+    val listState = rememberLazyListState()
+
+    // Large flexible header: the wordmark condenses as the content scrolls under it.
+    val collapse by remember {
+        derivedStateOf {
+            if (listState.firstVisibleItemIndex > 0) 1f
+            else (listState.firstVisibleItemScrollOffset / 190f).coerceIn(0f, 1f)
+        }
+    }
 
     LaunchedEffect(state.messageRes) {
         val message = state.messageRes ?: return@LaunchedEffect
@@ -103,65 +118,71 @@ fun HomeScreen(state: ControlUiState, actions: ControlActions) {
         },
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
     ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .statusBarsPadding()
-                .navigationBarsPadding(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 36.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+        Box(
+            modifier = Modifier.fillMaxSize().padding(innerPadding),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            item { Header(state, onSettings = { showSettings = true }) }
+            LazyColumn(
+                state = listState,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .widthIn(max = 560.dp)
+                    .statusBarsPadding()
+                    .navigationBarsPadding(),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 36.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                item { Header(state, collapse, onSettings = { showSettings = true }) }
 
-            item {
-                if (state.status == ConnectionStatus.Connected || state.demo) {
-                    VolumeHero(state, actions)
-                } else {
-                    ConnectionCard(state, actions)
-                }
-            }
-
-            if (!state.canControl) {
-                item { FeatureList() }
-            }
-
-            if (state.canControl) {
-                item { BalanceCard(state, actions) }
-
-                item { SectionHeader(overline = "SOUND", title = stringResource(R.string.sound)) }
-                item { GainCard(state, actions) }
                 item {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        FilterOptions(state, actions)
+                    if (state.status == ConnectionStatus.Connected || state.demo) {
+                        VolumeHero(state, actions)
+                    } else {
+                        ConnectionCard(state, actions)
                     }
                 }
 
-                item { SectionHeader(overline = "ADVANCED", title = stringResource(R.string.advanced)) }
+                if (!state.canControl) {
+                    item { FeatureList() }
+                }
+
+                if (state.canControl) {
+                    item { BalanceCard(state, actions) }
+
+                    item { SectionHeader(overline = "SOUND", title = stringResource(R.string.sound)) }
+                    item { GainCard(state, actions) }
+                    item {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            FilterOptions(state, actions)
+                        }
+                    }
+
+                    item { SectionHeader(overline = "ADVANCED", title = stringResource(R.string.advanced)) }
+                    item {
+                        Text(
+                            text = stringResource(R.string.advanced_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 4.dp, bottom = 2.dp),
+                        )
+                    }
+                    item { DacCard(state, actions) }
+                    item { LedCard(state, actions) }
+                    item { SwitchRow(stringResource(R.string.depop), stringResource(R.string.depop_desc), state.depop, actions.onDepop) }
+                    item { SwitchRow(stringResource(R.string.hvc), stringResource(R.string.hvc_desc), state.hvc, actions.onHvc) }
+                }
+
                 item {
                     Text(
-                        text = stringResource(R.string.advanced_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 4.dp, bottom = 2.dp),
+                        text = stringResource(R.string.footer_note),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 22.dp),
                     )
                 }
-                item { DacCard(state, actions) }
-                item { LedCard(state, actions) }
-                item { SwitchRow(stringResource(R.string.depop), stringResource(R.string.depop_desc), state.depop, actions.onDepop) }
-                item { SwitchRow(stringResource(R.string.hvc), stringResource(R.string.hvc_desc), state.hvc, actions.onHvc) }
-            }
-
-            item {
-                Text(
-                    text = stringResource(R.string.footer_note),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 22.dp),
-                )
             }
         }
     }
@@ -176,24 +197,30 @@ fun HomeScreen(state: ControlUiState, actions: ControlActions) {
 }
 
 @Composable
-private fun Header(state: ControlUiState, onSettings: () -> Unit) {
+private fun Header(state: ControlUiState, collapse: Float, onSettings: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 18.dp, bottom = 10.dp),
+            .padding(top = 18.dp - 8.dp * collapse, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             Text(
                 text = "LETECIEL",
                 style = MaterialTheme.typography.headlineLarge,
-                letterSpacing = 5.sp,
+                letterSpacing = (5f - 1.6f * collapse).sp,
                 fontWeight = FontWeight.Black,
+                modifier = Modifier.graphicsLayer {
+                    scaleX = 1f - 0.12f * collapse
+                    scaleY = 1f - 0.12f * collapse
+                    transformOrigin = TransformOrigin(0f, 0.5f)
+                },
             )
             Text(
                 text = stringResource(R.string.tagline),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.graphicsLayer { alpha = 1f - collapse },
             )
         }
         StatusPill(
@@ -208,7 +235,7 @@ private fun Header(state: ControlUiState, onSettings: () -> Unit) {
             contentDescription = stringResource(R.string.settings),
             onClick = onSettings,
             size = 46.dp,
-            container = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+            container = MaterialTheme.colorScheme.surfaceContainerHigh,
         )
     }
 }
@@ -250,7 +277,7 @@ private fun productSubName(product: ProductKind): String = when (product) {
 
 @Composable
 private fun VolumeHero(state: ControlUiState, actions: ControlActions) {
-    val shape = RoundedCornerShape(36.dp)
+    val shape = RoundedCornerShape(ExpressiveCorners.hero)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -347,7 +374,7 @@ private fun VolumeHero(state: ControlUiState, actions: ControlActions) {
 
 @Composable
 private fun FeatureList() {
-    ExpressiveCard(container = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.32f)) {
+    ExpressiveCard(container = MaterialTheme.colorScheme.surfaceContainerHigh) {
         FeatureRow(Glyph.Speaker, stringResource(R.string.feature_sync_title), stringResource(R.string.feature_sync_desc))
         FeatureRow(Glyph.Tune, stringResource(R.string.feature_control_title), stringResource(R.string.feature_control_desc))
         FeatureRow(Glyph.Usb, stringResource(R.string.feature_offline_title), stringResource(R.string.feature_offline_desc))
@@ -385,7 +412,7 @@ private fun FeatureRow(glyph: Glyph, title: String, description: String) {
 
 @Composable
 private fun ConnectionCard(state: ControlUiState, actions: ControlActions) {
-    val shape = RoundedCornerShape(36.dp)
+    val shape = RoundedCornerShape(ExpressiveCorners.hero)
     val title = when (state.status) {
         ConnectionStatus.Error -> stringResource(R.string.status_error)
         ConnectionStatus.Connecting, ConnectionStatus.RequestingPermission -> stringResource(R.string.status_connecting)

@@ -2,13 +2,19 @@ package com.leteciel.control.ui
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
@@ -36,6 +42,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -54,9 +63,11 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -67,6 +78,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.leteciel.control.R
+import com.leteciel.control.ui.theme.ExpressiveCorners
 import com.leteciel.control.usb.ProductKind
 import kotlin.math.PI
 import kotlin.math.sin
@@ -115,8 +127,8 @@ fun SectionHeader(
 @Composable
 fun ExpressiveCard(
     modifier: Modifier = Modifier,
-    container: Color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-    shape: RoundedCornerShape = RoundedCornerShape(28.dp),
+    container: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    shape: Shape = RoundedCornerShape(ExpressiveCorners.card),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
@@ -136,10 +148,20 @@ fun StatusPill(
     modifier: Modifier = Modifier,
     pulsing: Boolean = false,
 ) {
-    val alpha by animateFloatAsState(
+    val transition = rememberInfiniteTransition(label = "statusPulse")
+    val pulse by transition.animateFloat(
+        initialValue = 1f,
         targetValue = if (pulsing) 0.55f else 1f,
-        animationSpec = tween(900),
-        label = "statusAlpha",
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 850),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "pulseAlpha",
+    )
+    val dotScale by animateFloatAsState(
+        targetValue = if (pulsing) 1.15f else 1f,
+        animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessLow),
+        label = "pulseScale",
     )
     Row(
         modifier = modifier
@@ -150,9 +172,9 @@ fun StatusPill(
     ) {
         Box(
             Modifier
-                .size(8.dp)
+                .size(8.dp * dotScale)
                 .clip(CircleShape)
-                .background(color.copy(alpha = alpha)),
+                .background(color.copy(alpha = if (pulsing) pulse else 1f)),
         )
         Spacer(Modifier.width(8.dp))
         Text(
@@ -262,45 +284,70 @@ fun <T> SegmentedSelector(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
+    // Expressive "button group": each option is a pill, the active one fills with primary and
+    // grows a check mark. Separated pills keep the selected state legible at any width.
+    val darkSurface = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val unselectedContainer =
+        if (darkSurface) MaterialTheme.colorScheme.surfaceContainerHighest
+        else MaterialTheme.colorScheme.surface
+    val unselectedOutline =
+        MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (darkSurface) 0.45f else 0.8f)
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
-            .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         options.forEach { option ->
             val isSelected = option.value == selected
-            val background by animateColorAsState(
-                targetValue = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                animationSpec = tween(240),
-                label = "segmentBackground",
-            )
-            val foreground by animateColorAsState(
-                targetValue = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                animationSpec = tween(240),
-                label = "segmentForeground",
-            )
             val interaction = remember { MutableInteractionSource() }
-            Box(
+            val container by animateColorAsState(
+                targetValue = if (isSelected) MaterialTheme.colorScheme.primary
+                else unselectedContainer,
+                animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow),
+                label = "segmentContainer",
+            )
+            val content by animateColorAsState(
+                targetValue = if (isSelected) MaterialTheme.colorScheme.onPrimary
+                else MaterialTheme.colorScheme.onSurfaceVariant,
+                animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow),
+                label = "segmentContent",
+            )
+            Row(
                 modifier = Modifier
                     .weight(1f)
                     .pressScale(interaction, enabled)
                     .clip(CircleShape)
-                    .background(background)
+                    .background(if (enabled) container else container.copy(alpha = 0.5f))
+                    .then(
+                        if (isSelected) Modifier
+                        else Modifier.border(
+                            width = 1.dp,
+                            color = unselectedOutline,
+                            shape = CircleShape,
+                        )
+                    )
                     .clickable(
                         interactionSource = interaction,
-                        indication = ripple(bounded = false),
+                        indication = ripple(bounded = true),
                         enabled = enabled,
                         onClick = { onSelected(option.value) },
                     )
-                    .padding(vertical = 13.dp, horizontal = 6.dp),
-                contentAlignment = Alignment.Center,
+                    .padding(horizontal = 10.dp, vertical = 14.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
+                AnimatedVisibility(
+                    visible = isSelected,
+                    enter = fadeIn(tween(160)) + expandHorizontally(tween(200), expandFrom = Alignment.Start),
+                    exit = fadeOut(tween(100)) + shrinkHorizontally(tween(140), shrinkTowards = Alignment.Start),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        GlyphIcon(Glyph.Check, tint = content, size = 16.dp, strokeWidth = 2.6.dp)
+                        Spacer(Modifier.width(6.dp))
+                    }
+                }
                 Text(
                     text = option.label,
-                    color = if (enabled) foreground else foreground.copy(alpha = 0.5f),
+                    color = content,
                     style = MaterialTheme.typography.titleSmall,
                     textAlign = TextAlign.Center,
                     maxLines = 1,
@@ -320,14 +367,14 @@ fun SelectableOption(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(ExpressiveCorners.tile)
     val border by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+        targetValue = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
         animationSpec = tween(240),
         label = "optionBorder",
     )
     val container by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.32f),
+        targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
         animationSpec = tween(240),
         label = "optionContainer",
     )
@@ -417,8 +464,8 @@ fun SwitchRow(
 ) {
     ExpressiveCard(
         modifier = modifier,
-        container = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.32f),
-        shape = RoundedCornerShape(24.dp),
+        container = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = RoundedCornerShape(ExpressiveCorners.tile),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -438,9 +485,10 @@ fun SwitchRow(
                 colors = SwitchDefaults.colors(
                     checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
                     checkedTrackColor = MaterialTheme.colorScheme.primary,
+                    checkedBorderColor = Color.Transparent,
                     uncheckedThumbColor = MaterialTheme.colorScheme.outline,
-                    uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant,
-                    uncheckedBorderColor = Color.Transparent,
+                    uncheckedTrackColor = MaterialTheme.colorScheme.surface,
+                    uncheckedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.8f),
                 ),
             )
         }

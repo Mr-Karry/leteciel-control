@@ -64,6 +64,7 @@ def main():
     ap.add_argument("--repo", default="leteciel-control")
     ap.add_argument("--description", default="LETECIEL USB DAC 控制台 · Material 3 Expressive 重制版")
     ap.add_argument("--public", action="store_true")
+    ap.add_argument("--message", help="commit message (defaults to the last local commit)")
     args = ap.parse_args()
     if not args.token:
         sys.exit("missing --token (or GITHUB_TOKEN)")
@@ -101,7 +102,9 @@ def main():
         print(f"  blob {path} -> {res['sha'][:7]}")
 
     _, t = call(args.token, "POST", f"/repos/{owner}/{args.repo}/git/trees", {"tree": tree})
-    message = subprocess.check_output(["git", "log", "-1", "--pretty=%B"], text=True, encoding='utf-8').strip()
+    message = args.message or subprocess.check_output(
+        ["git", "log", "-1", "--pretty=%B"], text=True, encoding="utf-8"
+    ).strip()
     parents = [parent] if parent else []
     _, c = call(args.token, "POST", f"/repos/{owner}/{args.repo}/git/commits",
                 {"message": message, "tree": t["sha"], "parents": parents})

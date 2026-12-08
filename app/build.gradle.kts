@@ -13,8 +13,8 @@ android {
         applicationId = "com.leteciel.control"
         minSdk = 24
         targetSdk = 35
-        versionCode = 5
-        versionName = "1.0.4"
+        versionCode = 6
+        versionName = "1.1.0"
     }
 
     compileOptions {
@@ -36,6 +36,14 @@ android {
 
     buildFeatures {
         compose = true
+    }
+
+    lint {
+        // AGP 8.7's bundled lint cannot read Kotlin 2.2 metadata (NonNullableMutableLiveDataDetector
+        // crashes with IncompatibleClassChangeError), so release builds skip the vital lint pass.
+        // Run `./gradlew lintDebug` manually when a lint report is needed.
+        checkReleaseBuilds = false
+        abortOnError = false
     }
 }
 
