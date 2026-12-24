@@ -7,14 +7,14 @@
 
 | | 原版 | 本版 |
 | --- | --- | --- |
-| 包名 / 版本 | `com.fantasy.usbcontroller` 1.0 | `com.leteciel.control` 1.1.0 |
+| 包名 / 版本 | `com.fantasy.usbcontroller` 1.0 | `com.leteciel.control` 1.1.1 |
 | 界面栈 | XML + ViewBinding + DataBinding | Compose + Material3 |
-| 体积（APK） | 13.2 MB | 1.60 MB（release，R8） |
+| 体积（APK） | 13.2 MB | 1.48 MB（release，R8） |
 | 权限 | USB + 自定义 signature 权限 | 仅 `USB_PERMISSION` |
 | 网络 / 统计 | 无 | 无（同样完全离线） |
 | 可用控制项 | 音量、平衡、滤波、增益 | 同左 + DAC 模式、LED、DEPOP、HVC 全部可见可点 |
 | 色彩 | 固定配色 + 阴影分层 | 品牌紫 / **壁纸动态取色（Monet，Android 12+）** 可切换，层级改用 `surfaceContainer*` 色阶 |
-| 设备形象 | 原厂立绘图标（`sn.png` / `-x.png`） | 连接时同样显示原厂立绘：魔笛 `sn.png`、使魔 `-x.png` |
+| 设备形象 | 原厂立绘图标（`sn.png` / `-x.png`） | debug 保留原厂立绘（魔笛 `sn.png`、使魔 `-x.png`）；**release 无立绘**，改用官网产品实物图 |
 | 动效 | 基本无 | 折叠标题、按钮组、按压回弹统一 spring |
 
 ## 截图
@@ -37,8 +37,8 @@
   </tr>
 </table>
 
-> 截图取自 Android 15（API 35）模拟器，系统语言中文；`values-en` 提供完整英文文案。
-> 模拟器壁纸偏蓝，因此动态取色一栏呈蓝灰调；换壁纸后主色会随之改变。
+> 截图取自 Android 15（API 35）模拟器上的 debug 构建（连接态 hero 为原厂立绘），系统语言中文；`values-en` 提供完整英文文案。
+> 模拟器壁纸偏蓝，因此动态取色一栏呈蓝灰调；换壁纸后主色会随之改变。release 构建的 hero 改用官方实物产品图，见下。
 
 ## Material 3 Expressive 的落点
 
@@ -65,12 +65,16 @@ Material 3 Expressive 不是一套现成组件，而是一组表达方式。本�
    - 所有可按元素统一 `pressScale`（spring，0.965，stiffness 中低）；
    - 滑块、分段控件、勾选、状态胶囊脉冲都基于 `animate*AsState`，时长 200–420ms，带 spring 回弹；
    - 滑块指针支持"按下即定位 + 拖动"，无惯性延迟。
-6. **原厂立绘作为设备形象**
-   - 连接成功时 hero 展示原厂角色立绘：魔笛 = 原 APK 的 `res/sn.png`，使魔 = `res/-x.png`（各 280×280），
+6. **设备形象：debug 原厂立绘，release 实物产品图**
+   - 连接成功时 hero 的设备形象默认为原厂角色立绘：魔笛 = 原 APK 的 `res/sn.png`，使魔 = `res/-x.png`（各 280×280），
      以圆形裁切 + 1.5dp 主色描边 + 径向光晕呈现，使魔用 `tertiary` 珊瑚色描边以区分；
    - 未连接/未知设备仍显示自绘 USB 小尾巴插画，避免空态出现"不认识的人物"；
-   - 原图放在 `origin_icons/`，工程内资源为 `drawable-nodpi/portrait_magic_flute.png`、`portrait_magivant.png`；
-   - 立绘版权归原厂所有，本工程仅做界面重制的本地使用，不随工程对外分发。
+   - 原图放在 `origin_icons/`，`app/src/main/res/drawable-nodpi/` 下为 `portrait_magic_flute.png`、`portrait_magivant.png`，只在 **debug** 构建中使用；
+   - **release 构建不包含立绘**：`app/src/release/res/drawable-nodpi/` 用同名资源覆盖为官网产品图库的实物照片
+     （魔笛 [flute-1.jpg](https://leteciel.com/images/gallery/flute-1.jpg)、使魔 [shima-4.jpg](https://leteciel.com/images/gallery/shima-4.jpg)，
+     来源页 [魔笛](https://leteciel.com/products/flute/)、[使魔](https://leteciel.com/products/shima/)）。照片已居中重排为 512×512 PNG，
+     圆形裁切下仍能完整展示机身；打包时资源压缩保证发布 APK 里只保留实物图这一份；
+   - 立绘与产品照片版权均归原厂所有，本工程仅做界面重制的本地使用，不随工程对外分发。
 7. **控件：标准 M3 Slider**
    - 音量与声道平衡都改为 Material 3 标准 `Slider`（`SimpleSlider` 封装）：圆角轨道 + 竖向胶囊滑块，符合系统手感与可达性；
    - 平衡条用"居中填充"：轨道始终铺满，激活段从中心向当前方向延伸，`0` 位有中线刻度；
@@ -90,6 +94,13 @@ Material 3 Expressive 不是一套现成组件，而是一组表达方式。本�
    - 触控目标 ≥ 46dp；对比度按 M3 角色取值（正文 onSurface、辅助 onSurfaceVariant）；
    - 状态胶囊同时用颜色 + 圆点脉冲 + 文案表达，不单纯依赖颜色；
    - 数字、开关、分段控件都带 `contentDescription`。
+
+## 1.1.1 更新：release 无立绘版
+
+- 保留立绘：`app/src/main/res/drawable-nodpi/` 与原厂立绘原图不动，**debug 构建外观与 1.1.0 一致**；
+- 对外发布的 **release 构建不含立绘**：`app/src/release/res/drawable-nodpi/` 用同名资源覆盖为官网产品图库的实物照片
+  （魔笛 `flute-1.jpg`、使魔 `shima-4.jpg`，居中重排为 512×512 PNG），连接态 hero 改显示设备实物图；
+- 资源合并同名覆盖 + R8 资源压缩，发布 APK 内只保留实物图一份；其余界面与 USB 协议无改动。
 
 ## 这次 M3 Expressive 重制做了什么（1.1.0）
 
@@ -174,8 +185,8 @@ app/src/main/java/com/leteciel/control/
 ```
 
 产物：
-- `app/build/outputs/apk/debug/app-debug.apk`（10.1 MB）
-- `app/build/outputs/apk/release/app-release.apk`（1.09 MB）
+- `app/build/outputs/apk/debug/app-debug.apk`（11.7 MB，保留原厂立绘）
+- `app/build/outputs/apk/release/app-release.apk`（1.48 MB，实物产品图，无立绘）
 
 离线构建要点（本机网络受限时）：`gradle.properties` 中 `kotlin.incremental=false`、
 `kotlin.compiler.execution.strategy=in-process`，依赖全部来自本地 Gradle 缓存；构建需对 `~/.gradle` 有写权限。
@@ -185,6 +196,7 @@ app/src/main/java/com/leteciel/control/
 - Android 15（API 35）模拟器：浅色/深色、中文/英文、演示模式、设置面板、滤波/高级滚动区均正常渲染；
 - release（R8）版本安装启动正常，控件与状态流无差异；
 - 校验：帧校验和、音量查表、平衡左右编码、版本号解析均与原版 smali 逐行对齐（见 `usb/UsbProtocol.kt`）。
+- 1.1.1 资源校验：release APK 的 `drawable/portrait_magic_flute`、`drawable/portrait_magivant` 指向 512×512 官网实物图（与 `app/src/release/res` 的 PNG 字节一致），APK 内无 280×280 立绘；debug APK 内两枚资源仍与 `origin_icons/` 原厂立绘字节一致。
 
 ## 已知限制
 

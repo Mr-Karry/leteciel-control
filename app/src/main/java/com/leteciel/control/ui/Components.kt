@@ -496,8 +496,10 @@ fun SwitchRow(
 }
 
 /**
- * Hero artwork. A connected LETECIEL device shows its character key art from the stock APK
- * (MAGIC FLUTE -> sn.png, MAGIVANT -> -x.png); everything else falls back to the drawn dongle.
+ * Hero artwork. Debug builds show the character key art from the stock APK
+ * (MAGIC FLUTE -> sn.png, MAGIVANT -> -x.png). Release builds override the same
+ * drawable names with the official product photos under src/release/res, so the
+ * published APK carries no character art. Everything else falls back to the drawn dongle.
  */
 @Composable
 fun DeviceArt(
